@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.goorm.mybatis_generator.mapper.ProductMapper">
+
+    <resultMap id="BaseResultMap" type="io.goorm.mybatis_generator.domain.Product">
+        <id column="product_id" jdbcType="BIGINT" property="productId" />
+        <result column="category_id" jdbcType="BIGINT" property="categoryId" />
+        <result column="brand_id" jdbcType="BIGINT" property="brandId" />
+        <result column="product_name" jdbcType="VARCHAR" property="productName" />
+        <result column="product_code" jdbcType="VARCHAR" property="productCode" />
+        <result column="barcode" jdbcType="VARCHAR" property="barcode" />
+        <result column="description" jdbcType="LONGVARCHAR" property="description" />
+        <result column="short_description" jdbcType="VARCHAR" property="shortDescription" />
+        <result column="price" jdbcType="DECIMAL" property="price" />
+        <result column="cost_price" jdbcType="DECIMAL" property="costPrice" />
+        <result column="sale_price" jdbcType="DECIMAL" property="salePrice" />
+        <result column="is_active" jdbcType="BIT" property="isActive" />
+        <result column="is_featured" jdbcType="BIT" property="isFeatured" />
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    </resultMap>
+
+    <resultMap id="ProductWithBrandResultMap" type="io.goorm.mybatis_generator.domain.Product" extends="BaseResultMap">
+        <result column="category_name" jdbcType="VARCHAR" property="categoryName" />
+        <result column="brand_name" jdbcType="VARCHAR" property="brandName" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        product_id, category_id, brand_id, product_name, product_code, barcode, description,
+        short_description, price, cost_price, sale_price, is_active, is_featured, created_at, updated_at
+    </sql>
+
+    <!-- 기본 CRUD -->
+    <insert id="insert" parameterType="io.goorm.mybatis_generator.domain.Product" useGeneratedKeys="true" keyProperty="productId">
+        INSERT INTO products (category_id, brand_id, product_name, product_code, barcode, description,
+                             short_description, price, cost_price, sale_price, is_active, is_featured)
+        VALUES (#{categoryId}, #{brandId}, #{productName}, #{productCode}, #{barcode}, #{description},
+                #{shortDescription}, #{price}, #{costPrice}, #{salePrice}, #{isActive}, #{isFeatured})
+    </insert>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM products
+        WHERE product_id = #{productId}
+    </select>
+
+    <update id="updateByPrimaryKey" parameterType="io.goorm.mybatis_generator.domain.Product">
+        UPDATE products
+        SET category_id = #{categoryId},
+            brand_id = #{brandId},
+            product_name = #{productName},
+            product_code = #{productCode},
+            barcode = #{barcode},
+            description = #{description},
+            short_description = #{shortDescription},
+            price = #{price},
+            cost_price = #{costPrice},
+            sale_price = #{salePrice},
+            is_active = #{isActive},
+            is_featured = #{isFeatured},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE product_id = #{productId}
+    </update>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM products WHERE product_id = #{productId}
+    </delete>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM products
+        WHERE is_active = true
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 커스텀 메서드 - 복합 로직 -->
+    <select id="findByPriceRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM products
+        WHERE is_active = true
+          AND price BETWEEN #{param1} AND #{param2}
+        ORDER BY price ASC
+    </select>
+
+    <select id="findByCategoryWithBrand" parameterType="java.lang.Long" resultMap="ProductWithBrandResultMap">
+        SELECT p.product_id, p.category_id, p.brand_id, p.product_name, p.product_code, p.barcode,
+               p.description, p.short_description, p.price, p.cost_price, p.sale_price,
+               p.is_active, p.is_featured, p.created_at, p.updated_at,
+               c.category_name, b.brand_name
+        FROM products p
+        LEFT JOIN categories c ON p.category_id = c.category_id
+        LEFT JOIN brands b ON p.brand_id = b.brand_id
+        WHERE p.category_id = #{categoryId}
+          AND p.is_active = true
+        ORDER BY p.created_at DESC
+    </select>
+
+    <select id="findPopularProducts" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM products
+        WHERE is_active = true
+          AND is_featured = true
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findByMultipleConditions" resultMap="ProductWithBrandResultMap">
+        SELECT p.product_id, p.category_id, p.brand_id, p.product_name, p.product_code, p.barcode,
+               p.description, p.short_description, p.price, p.cost_price, p.sale_price,
+               p.is_active, p.is_featured, p.created_at, p.updated_at,
+               c.category_name, b.brand_name
+        FROM products p
+        LEFT JOIN categories c ON p.category_id = c.category_id
+        LEFT JOIN brands b ON p.brand_id = b.brand_id
+        WHERE p.is_active = true
+        <if test="param1 != null">
+            AND p.category_id = #{param1}
+        </if>
+        <if test="param2 != null">
+            AND p.brand_id = #{param2}
+        </if>
+        <if test="param3 != null and param4 != null">
+            AND p.price BETWEEN #{param3} AND #{param4}
+        </if>
+        ORDER BY p.created_at DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://localhost:3307/mybatis_test
+    username: goorm-gt
+    password: goorm1234
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration-test
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:init/test-data.sql
+      continue-on-error: true
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+
+logging:
+  level:
+    io.goorm.mybatis_generator.mapper: DEBUG

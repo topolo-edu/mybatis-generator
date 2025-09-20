@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.goorm.mybatis_generator.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="io.goorm.mybatis_generator.domain.User">
+        <id column="user_id" jdbcType="BIGINT" property="userId" />
+        <result column="username" jdbcType="VARCHAR" property="username" />
+        <result column="email" jdbcType="VARCHAR" property="email" />
+        <result column="password" jdbcType="VARCHAR" property="password" />
+        <result column="full_name" jdbcType="VARCHAR" property="fullName" />
+        <result column="phone" jdbcType="VARCHAR" property="phone" />
+        <result column="birth_date" jdbcType="DATE" property="birthDate" />
+        <result column="gender" jdbcType="VARCHAR" property="gender" />
+        <result column="status" jdbcType="VARCHAR" property="status" />
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
+        <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        user_id, username, email, password, full_name, phone, birth_date, gender, status, created_at, updated_at
+    </sql>
+
+    <!-- 기본 CRUD -->
+    <insert id="insert" parameterType="io.goorm.mybatis_generator.domain.User" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO users (username, email, password, full_name, phone, birth_date, gender, status)
+        VALUES (#{username}, #{email}, #{password}, #{fullName}, #{phone}, #{birthDate}, #{gender}, #{status})
+    </insert>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM users
+        WHERE user_id = #{userId}
+    </select>
+
+    <update id="updateByPrimaryKey" parameterType="io.goorm.mybatis_generator.domain.User">
+        UPDATE users
+        SET username = #{username},
+            email = #{email},
+            password = #{password},
+            full_name = #{fullName},
+            phone = #{phone},
+            birth_date = #{birthDate},
+            gender = #{gender},
+            status = #{status},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM users WHERE user_id = #{userId}
+    </delete>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM users
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 커스텀 메서드 - 단순 로직 -->
+    <select id="findByEmail" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <select id="findActiveUsers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM users
+        WHERE status = 'ACTIVE'
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByStatus" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM users
+        WHERE status = #{status}
+    </select>
+
+</mapper>
