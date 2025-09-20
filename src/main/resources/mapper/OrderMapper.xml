@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.goorm.mybatis_generator.mapper.OrderMapper">
+
+    <!-- 기본 Result Map -->
+    <resultMap id="BaseResultMap" type="io.goorm.mybatis_generator.domain.Order">
+        <id property="orderId" column="order_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="orderNumber" column="order_number"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="paymentStatus" column="payment_status"/>
+        <result property="subtotal" column="subtotal"/>
+        <result property="taxAmount" column="tax_amount"/>
+        <result property="shippingAmount" column="shipping_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="currency" column="currency"/>
+        <result property="shippingAddress" column="shipping_address"/>
+        <result property="billingAddress" column="billing_address"/>
+        <result property="orderNotes" column="order_notes"/>
+        <result property="estimatedDeliveryDate" column="estimated_delivery_date"/>
+        <result property="actualDeliveryDate" column="actual_delivery_date"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 사용자 정보와 조인된 Result Map -->
+    <resultMap id="OrderWithUserResultMap" type="io.goorm.mybatis_generator.domain.Order" extends="BaseResultMap">
+        <result property="username" column="username"/>
+        <result property="userEmail" column="email"/>
+    </resultMap>
+
+    <!-- 기본 컬럼 -->
+    <sql id="Base_Column_List">
+        order_id, user_id, order_number, order_status, payment_status,
+        subtotal, tax_amount, shipping_amount, discount_amount, total_amount, currency,
+        shipping_address, billing_address, order_notes,
+        estimated_delivery_date, actual_delivery_date, created_at, updated_at
+    </sql>
+
+    <!-- 삽입 -->
+    <insert id="insert" parameterType="io.goorm.mybatis_generator.domain.Order" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO orders (user_id, order_number, order_status, payment_status,
+                           subtotal, tax_amount, shipping_amount, discount_amount, total_amount, currency,
+                           shipping_address, billing_address, order_notes, estimated_delivery_date)
+        VALUES (#{userId}, #{orderNumber}, #{orderStatus}, #{paymentStatus},
+                #{subtotal}, #{taxAmount}, #{shippingAmount}, #{discountAmount}, #{totalAmount}, #{currency},
+                #{shippingAddress}, #{billingAddress}, #{orderNotes}, #{estimatedDeliveryDate})
+    </insert>
+
+    <!-- 기본키로 조회 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 수정 -->
+    <update id="updateByPrimaryKey" parameterType="io.goorm.mybatis_generator.domain.Order">
+        UPDATE orders
+        SET user_id = #{userId},
+            order_number = #{orderNumber},
+            order_status = #{orderStatus},
+            payment_status = #{paymentStatus},
+            subtotal = #{subtotal},
+            tax_amount = #{taxAmount},
+            shipping_amount = #{shippingAmount},
+            discount_amount = #{discountAmount},
+            total_amount = #{totalAmount},
+            currency = #{currency},
+            shipping_address = #{shippingAddress},
+            billing_address = #{billingAddress},
+            order_notes = #{orderNotes},
+            estimated_delivery_date = #{estimatedDeliveryDate},
+            actual_delivery_date = #{actualDeliveryDate}
+        WHERE order_id = #{orderId}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM orders WHERE order_id = #{orderId}
+    </delete>
+
+    <!-- 전체 조회 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 사용자 ID로 조회 -->
+    <select id="findByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 주문 상태로 조회 -->
+    <select id="findByStatus" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        WHERE order_status = #{orderStatus}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 주문 번호로 조회 -->
+    <select id="findByOrderNumber" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        WHERE order_number = #{orderNumber}
+    </select>
+
+    <!-- 사용자 정보와 함께 조회 -->
+    <select id="findByUserIdWithUserInfo" parameterType="java.lang.Long" resultMap="OrderWithUserResultMap">
+        SELECT o.*, u.username, u.email
+        FROM orders o
+        INNER JOIN users u ON o.user_id = u.user_id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.created_at DESC
+    </select>
+
+    <!-- 금액 범위로 조회 -->
+    <select id="findByAmountRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        WHERE total_amount BETWEEN #{minAmount} AND #{maxAmount}
+        ORDER BY total_amount DESC
+    </select>
+
+    <!-- 날짜 범위별 카운트 -->
+    <select id="countByDateRange" resultType="int">
+        SELECT COUNT(*)
+        FROM orders
+        WHERE CAST(created_at AS DATE) BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <!-- 사용자별 총 주문 금액 -->
+    <select id="getTotalAmountByUserId" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_amount), 0)
+        FROM orders
+        WHERE user_id = #{userId}
+        AND order_status != 'CANCELLED'
+    </select>
+
+</mapper>

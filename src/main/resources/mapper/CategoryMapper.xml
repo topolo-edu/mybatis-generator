@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.goorm.mybatis_generator.mapper.CategoryMapper">
+
+    <!-- 기본 Result Map -->
+    <resultMap id="BaseResultMap" type="io.goorm.mybatis_generator.domain.Category">
+        <id property="categoryId" column="category_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="categoryCode" column="category_code"/>
+        <result property="description" column="description"/>
+        <result property="displayOrder" column="display_order"/>
+        <result property="isActive" column="is_active"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 기본 컬럼 -->
+    <sql id="Base_Column_List">
+        category_id, parent_id, category_name, category_code, description,
+        display_order, is_active, created_at, updated_at
+    </sql>
+
+    <!-- 삽입 -->
+    <insert id="insert" parameterType="io.goorm.mybatis_generator.domain.Category" useGeneratedKeys="true" keyProperty="categoryId">
+        INSERT INTO categories (parent_id, category_name, category_code, description, display_order, is_active)
+        VALUES (#{parentId}, #{categoryName}, #{categoryCode}, #{description}, #{displayOrder}, #{isActive})
+    </insert>
+
+    <!-- 기본키로 조회 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM categories
+        WHERE category_id = #{categoryId}
+    </select>
+
+    <!-- 수정 -->
+    <update id="updateByPrimaryKey" parameterType="io.goorm.mybatis_generator.domain.Category">
+        UPDATE categories
+        SET parent_id = #{parentId},
+            category_name = #{categoryName},
+            category_code = #{categoryCode},
+            description = #{description},
+            display_order = #{displayOrder},
+            is_active = #{isActive}
+        WHERE category_id = #{categoryId}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM categories WHERE category_id = #{categoryId}
+    </delete>
+
+    <!-- 전체 조회 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM categories
+        ORDER BY display_order, category_name
+    </select>
+
+    <!-- 활성 카테고리 조회 -->
+    <select id="findActiveCategories" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM categories
+        WHERE is_active = true
+        ORDER BY display_order, category_name
+    </select>
+
+    <!-- 부모 ID로 조회 -->
+    <select id="findByParentId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM categories
+        WHERE parent_id = #{parentId}
+        ORDER BY display_order, category_name
+    </select>
+
+    <!-- 카테고리 코드로 조회 -->
+    <select id="findByCategoryCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM categories
+        WHERE category_code = #{categoryCode}
+    </select>
+
+    <!-- 부모 ID별 카운트 -->
+    <select id="countByParentId" parameterType="java.lang.Long" resultType="int">
+        SELECT COUNT(*)
+        FROM categories
+        WHERE parent_id = #{parentId}
+    </select>
+
+</mapper>

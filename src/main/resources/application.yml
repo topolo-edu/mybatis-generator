@@ -1,23 +1,7 @@
 spring:
-  sql:
-    init:
-      mode: never  # 환경설정 단계에서 always → never로 변경됨
-      data-locations: classpath:init/init-db.sql
-      continue-on-error: true
-  datasource:
-    url: jdbc:mariadb://localhost:3307/mybatis_dev
-    username: goorm-gt
-    password: goorm1234
-    driver-class-name: org.mariadb.jdbc.Driver
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
+  profiles:
+    active: test  # 기본 프로필을 dev로 설정
 
 mybatis:
   configuration:
     map-underscore-to-camel-case: true
-
-logging:
-  level:
-    io.goorm.mybatis_generator: DEBUG
-    org.flywaydb: DEBUG
