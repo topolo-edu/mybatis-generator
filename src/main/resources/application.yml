@@ -1,0 +1,19 @@
+spring:
+  sql:
+    init:
+      mode: always  # 첫 실행 후 none으로 변경
+      data-locations: classpath:init/init-db.sql
+      continue-on-error: true
+  datasource:
+    url: jdbc:mariadb://localhost:3307/mysql
+    username: root
+    password: 1234
+    driver-class-name: org.mariadb.jdbc.Driver
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    io.goorm.mybatis_generator: DEBUG
