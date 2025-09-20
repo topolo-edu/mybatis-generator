@@ -1,8 +1,9 @@
--- 데이터베이스 및 사용자 생성
-CREATE DATABASE IF NOT EXISTS mybatis_gen_test;
-CREATE USER IF NOT EXISTS 'goorm-gt'@'%' IDENTIFIED BY 'goorm1234';
-GRANT ALL PRIVILEGES ON mybatis_gen_test.* TO 'goorm-gt'@'%';
-FLUSH PRIVILEGES;
+  -- 개발용 DB
+  CREATE DATABASE IF NOT EXISTS mybatis_dev;
+  -- 테스트용 DB
+  CREATE DATABASE IF NOT EXISTS mybatis_test;
 
--- 생성된 데이터베이스 사용
-USE mybatis_gen_test;
+  CREATE USER IF NOT EXISTS 'goorm-gt'@'%' IDENTIFIED BY 'goorm1234';
+  GRANT ALL PRIVILEGES ON mybatis_dev.* TO 'goorm-gt'@'%';
+  GRANT ALL PRIVILEGES ON mybatis_test.* TO 'goorm-gt'@'%';
+  FLUSH PRIVILEGES;
