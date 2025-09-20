@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+        PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+        "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+
+<generatorConfiguration>
+    <context id="mariadbTables" targetRuntime="MyBatis3">
+        <!-- 주석 제거 설정 -->
+        <commentGenerator>
+            <property name="suppressDate" value="true"/>
+            <property name="suppressAllComments" value="true"/>
+        </commentGenerator>
+
+        <!-- DB 연결 설정 -->
+        <jdbcConnection driverClass="org.mariadb.jdbc.Driver"
+                        connectionURL="jdbc:mariadb://localhost:3307/mybatis_gen_test"
+                        userId="goorm-gt"
+                        password="goorm1234">
+            <property name="nullCatalogMeansCurrent" value="true"/>
+        </jdbcConnection>
+
+        <!-- Java 타입 설정 -->
+        <javaTypeResolver>
+            <property name="forceBigDecimals" value="false"/>
+        </javaTypeResolver>
+
+        <!-- 생성 위치 설정 (임시 디렉토리) -->
+        <javaModelGenerator targetPackage="io.goorm.mybatis_generator.domain"
+                           targetProject="generated/src/main/java">
+            <property name="enableSubPackages" value="true"/>
+            <property name="trimStrings" value="true"/>
+        </javaModelGenerator>
+
+        <sqlMapGenerator targetPackage="mapper"
+                        targetProject="generated/src/main/resources">
+            <property name="enableSubPackages" value="true"/>
+        </sqlMapGenerator>
+
+        <javaClientGenerator type="XMLMAPPER"
+                           targetPackage="io.goorm.mybatis_generator.mapper"
+                           targetProject="generated/src/main/java">
+            <property name="enableSubPackages" value="true"/>
+        </javaClientGenerator>
+
+        <!-- 15개 테이블 매핑 -->
+        <table tableName="users" domainObjectName="User">
+            <generatedKey column="user_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="categories" domainObjectName="Category">
+            <generatedKey column="category_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="brands" domainObjectName="Brand">
+            <generatedKey column="brand_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="suppliers" domainObjectName="Supplier">
+            <generatedKey column="supplier_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="products" domainObjectName="Product">
+            <generatedKey column="product_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="user_addresses" domainObjectName="UserAddress">
+            <generatedKey column="address_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="product_images" domainObjectName="ProductImage">
+            <generatedKey column="image_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="inventory" domainObjectName="Inventory">
+            <generatedKey column="inventory_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="orders" domainObjectName="Order">
+            <generatedKey column="order_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="order_items" domainObjectName="OrderItem">
+            <generatedKey column="order_item_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="coupons" domainObjectName="Coupon">
+            <generatedKey column="coupon_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="user_coupon_usage" domainObjectName="UserCouponUsage">
+            <generatedKey column="usage_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="product_reviews" domainObjectName="ProductReview">
+            <generatedKey column="review_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="wishlists" domainObjectName="Wishlist">
+            <generatedKey column="wishlist_id" sqlStatement="JDBC"/>
+        </table>
+        <table tableName="shopping_cart" domainObjectName="ShoppingCart">
+            <generatedKey column="cart_id" sqlStatement="JDBC"/>
+        </table>
+    </context>
+</generatorConfiguration>
