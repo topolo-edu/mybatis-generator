@@ -33,10 +33,6 @@ dependencies {
 	implementation 'org.flywaydb:flyway-core'
 	implementation 'org.flywaydb:flyway-mysql'
 
-	// MyBatis Generator
-	mybatisGenerator 'org.mybatis.generator:mybatis-generator-core:1.4.2'
-	mybatisGenerator 'org.mariadb.jdbc:mariadb-java-client'
-
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
