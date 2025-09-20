@@ -13,7 +13,7 @@
 
         <!-- DB 연결 설정 -->
         <jdbcConnection driverClass="org.mariadb.jdbc.Driver"
-                        connectionURL="jdbc:mariadb://localhost:3307/mybatis_gen_test"
+                        connectionURL="jdbc:mariadb://localhost:3307/mybatis_dev"
                         userId="goorm-gt"
                         password="goorm1234">
             <property name="nullCatalogMeansCurrent" value="true"/>
