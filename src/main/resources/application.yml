@@ -1,7 +1,7 @@
 spring:
   sql:
     init:
-      mode: none  # 환경설정 단계에서 always → none으로 변경됨
+      mode: never  # 환경설정 단계에서 always → never로 변경됨
       data-locations: classpath:init/init-db.sql
       continue-on-error: true
   datasource:
